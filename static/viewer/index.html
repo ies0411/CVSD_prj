@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CVSD-Reg 3D Viewer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --navy: #0f4d92;
+        --orange: #ff9f40;
+        --ink: #1b1f27;
+        --muted: #5b6472;
+        --line: #e3e7ee;
+        --ok: #2fbf71;
+        --bad: #ff5f55;
+        --stage: #0c0e14;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: transparent; }
+      body {
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        -webkit-font-smoothing: antialiased;
+      }
+      .toolbar { display: flex; flex-direction: column; gap: 8px; padding: 0 0 10px; }
+      .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .lbl {
+        font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--muted); width: 48px; flex: none;
+      }
+      .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+      .seg button {
+        font: inherit; font-size: 13px; font-weight: 500; color: var(--ink);
+        background: #fff; border: 1px solid var(--line); border-radius: 999px;
+        padding: 5px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+        transition: background 0.15s, border-color 0.15s, color 0.15s;
+      }
+      .seg button:hover { border-color: #b9c3d3; }
+      .seg button.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+      .seg button.ours { font-weight: 600; }
+      .seg button .dot { width: 7px; height: 7px; border-radius: 50%; background: #c5ccd6; }
+      .seg button .dot.ok { background: var(--ok); }
+      .seg button .dot.bad { background: var(--bad); }
+      .stage {
+        position: relative; flex: 1; min-height: 300px; border-radius: 12px; overflow: hidden;
+        background: var(--stage);
+      }
+      canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+      .hud { position: absolute; color: #e9ecf1; pointer-events: none; }
+      .hud.tl { top: 12px; left: 14px; font-size: 14px; font-weight: 600; text-shadow: 0 1px 2px #000; }
+      .hud.tl small { display: block; font-weight: 400; font-size: 12px; color: #aab2bf; margin-top: 2px; }
+      .verdict {
+        position: absolute; left: 12px; bottom: 12px; padding: 7px 12px; border-radius: 8px;
+        background: rgba(10, 12, 18, 0.78); font-size: 13px; font-weight: 500; color: #e9ecf1;
+        backdrop-filter: blur(4px);
+      }
+      .verdict .ok { color: var(--ok); font-weight: 600; }
+      .verdict .bad { color: var(--bad); font-weight: 600; }
+      .verdict .sub { color: #98a1ae; font-weight: 400; margin-left: 6px; }
+      .tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+      .tools button {
+        font: inherit; font-size: 12px; font-weight: 500; color: #e9ecf1; cursor: pointer;
+        background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 8px; padding: 5px 10px;
+      }
+      .tools button:hover { background: rgba(255, 255, 255, 0.16); }
+      .tools button.on { background: rgba(255, 159, 64, 0.22); border-color: rgba(255, 159, 64, 0.6); }
+      .legend {
+        position: absolute; right: 12px; bottom: 12px; padding: 8px 10px; border-radius: 8px;
+        background: rgba(10, 12, 18, 0.78); color: #cfd5de; font-size: 11px; width: 210px;
+      }
+      .legend .bar {
+        height: 8px; border-radius: 4px; margin: 5px 0 3px;
+        background: linear-gradient(90deg, #26c6da 0%, #66dc8c 35%, #fad750 60%, #e63c32 100%);
+      }
+      .legend .ticks { display: flex; justify-content: space-between; color: #98a1ae; }
+      .legend .sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+      .hint { position: absolute; right: 14px; bottom: 12px; font-size: 11px; color: #7f8896; pointer-events: none; }
+      .loading {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        color: #aab2bf; font-size: 13px; background: rgba(12, 14, 20, 0.55);
+      }
+      .hidden { display: none !important; }
+      @media (max-width: 640px) {
+        .lbl { width: 100%; }
+        .hint { display: none; }
+        .legend { width: 160px; }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="toolbar">
+      <div class="row"><span class="lbl">Scene</span><div class="seg" id="scenes"></div></div>
+      <div class="row"><span class="lbl">Pose</span><div class="seg" id="poses"></div></div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="c"></canvas>
+      <div class="hud tl" id="title"></div>
+      <div class="tools">
+        <button id="btn-mode" title="Toggle colouring">Color: alignment error</button>
+        <button id="btn-reset" title="Reset camera">Reset view</button>
+      </div>
+      <div class="verdict" id="verdict"></div>
+      <div class="legend" id="legend"></div>
+      <div class="loading" id="loading">Loading point clouds&hellip;</div>
+    </div>
+    <script src="./viewer.js"></script>
+  </body>
+</html>

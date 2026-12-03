@@ -1,570 +1,344 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta
       name="description"
-      content="CVSD-Reg: Cross-Modal Visual Semantic Prior Distillation for Robust LiDAR Registration"
+      content="CVSD-Reg: Cross-Modal Visual Semantic Prior Distillation for Robust LiDAR Registration (AAAI 2027)"
     />
     <meta
       name="keywords"
-      content="LiDAR registration, cross-sensor, DINOv2, distillation, CVSD-Reg, KITTI, nuScenes, HeLiPR, PTv3"
+      content="LiDAR registration, cross-sensor, DINOv2, distillation, CVSD-Reg, KITTI, nuScenes, HeLiPR, PTv3, AAAI 2027"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta property="og:title" content="CVSD-Reg: Cross-Modal Visual Semantic Prior Distillation for Robust LiDAR Registration" />
+    <meta
+      property="og:description"
+      content="One LiDAR-only checkpoint, distilled from DINOv2, registers scans from very different LiDARs. AAAI 2027."
+    />
     <title>CVSD-Reg: Cross-Modal Visual Semantic Prior Distillation for Robust LiDAR Registration</title>
-
-    <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet" />
+    <link rel="icon" href="./static/images/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./static/css/bulma.min.css" />
     <link rel="stylesheet" href="./static/css/fontawesome.all.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" />
-    <link rel="stylesheet" href="./static/css/index.css" />
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <link rel="stylesheet" href="./static/css/page.css" />
     <script defer src="./static/js/fontawesome.all.min.js"></script>
-
-    <style>
-      .results-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.9rem;
-      }
-      .results-table th,
-      .results-table td {
-        padding: 6px 10px;
-        text-align: center;
-        border-bottom: 1px solid #ddd;
-      }
-      .results-table th {
-        background: #f5f5f5;
-        font-weight: 600;
-      }
-      .results-table tr:hover {
-        background: #fafafa;
-      }
-      .highlight-row {
-        background: #f0f7ff !important;
-        font-weight: 600;
-      }
-      .highlight-row:hover {
-        background: #e8f0fe !important;
-      }
-      .contrib-box {
-        background: #f9f9f9;
-        border-left: 4px solid #3273dc;
-        padding: 1rem 1.2rem;
-        margin-bottom: 1rem;
-        border-radius: 0 6px 6px 0;
-      }
-      .contrib-box strong {
-        color: #3273dc;
-      }
-      .section-divider {
-        border: none;
-        border-top: 2px solid #eee;
-        margin: 0;
-      }
-      .tag-soon {
-        background: #ffdd57;
-        color: #333;
-        font-size: 0.75rem;
-        padding: 2px 8px;
-        border-radius: 3px;
-        font-weight: 600;
-      }
-      .demo-video {
-        width: 100%;
-        border-radius: 6px;
-        background: #111;
-        display: block;
-      }
-      .demo-caption {
-        margin-top: 0.5rem;
-        color: #555;
-      }
-      .key-claim {
-        background: #f0f7ff;
-        padding: 1rem 1.25rem;
-        border-radius: 6px;
-        margin: 0 auto 1.5rem;
-        max-width: 52rem;
-      }
-    </style>
   </head>
 
   <body>
-    <!-- Hero -->
-    <section class="hero">
-      <div class="hero-body" style="padding-bottom: 1rem">
-        <div class="container is-max-desktop">
-          <div class="columns is-centered">
-            <div class="column has-text-centered">
-              <h1 class="title is-2 publication-title" style="margin-bottom: 0.8rem">
-                CVSD-Reg: Cross-Modal Visual Semantic Prior<br />
-                Distillation for Robust LiDAR Registration
-              </h1>
-
-              <div class="is-size-6 has-text-centered" style="color: #666">
-                <em>Under Review at AAAI 2027</em>
-              </div>
-
-              <div class="column has-text-centered" style="margin-top: 1rem; padding-bottom: 0">
-                <div class="buttons is-centered">
-                  <a href="./static/cvsd-reg.pdf" class="button is-dark is-rounded" target="_blank">
-                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
-                    <span>Paper</span>
-                  </a>
-                  <span class="button is-rounded is-static" style="opacity: 0.6; cursor: default">
-                    <span class="icon"><i class="fab fa-github"></i></span>
-                    <span>Code <span class="tag-soon">Soon</span></span>
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+    <!-- ============================================================ nav -->
+    <nav class="topnav">
+      <div class="wrap">
+        <a class="brand" href="#top">CVSD<span>-Reg</span></a>
+        <a class="nl opt" href="#overview">Overview</a>
+        <a class="nl" href="#viewer">3D Demo</a>
+        <a class="nl" href="#method">Method</a>
+        <a class="nl" href="#results">Results</a>
+        <a class="nl opt" href="#bibtex">BibTeX</a>
       </div>
-    </section>
+    </nav>
 
-    <!-- Abstract -->
-    <section class="section" style="padding-bottom: 1.5rem">
-      <div class="container is-max-desktop">
-        <div class="columns is-centered">
-          <div class="column is-four-fifths">
-            <h2 class="title is-3 has-text-centered">Abstract</h2>
-            <div class="content has-text-justified">
-              <p>
-                Learning-based global point cloud registration has achieved remarkable progress, yet existing methods
-                rely predominantly on geometric representations, making them vulnerable to variations in point density,
-                scan patterns, and viewpoints. To overcome this limitation, we propose <strong>CVSD-Reg</strong>, a
-                robust learning-based global registration framework that distills semantic priors from a vision
-                foundation model into LiDAR representations. The resulting semantic descriptors remain resilient to
-                geometric degradation, enabling consistent registration across both single- and zero-shot cross-sensor
-                LiDAR scenarios.
-              </p>
-              <p>
-                CVSD-Reg adopts a two-stage cross-modal distillation framework with a frozen DINOv2 teacher and a Point
-                Transformer v3 (PTv3) student. Beyond contrastive distillation, we introduce
-                <em>spherical-manifold alignment</em> (&Lscr;<sub>sph</sub>), which transfers semantic knowledge while
-                respecting the hyperspherical geometry of the teacher embedding space, and
-                <em>soft SE(3) invariance</em> (&Lscr;<sub>eq</sub>), which encourages viewpoint-invariant descriptors.
-                Using a single model, CVSD-Reg generalizes across diverse LiDAR sensors without sensor-specific
-                adaptation while remaining entirely camera-free at inference. On KITTI, nuScenes, and HeLiPR, it
-                achieves strict recall (SR@0.5&nbsp;m/1&deg;) of <strong>97.84%</strong>, <strong>99.2%</strong>, and
-                <strong>95.8%</strong>, respectively&mdash;including <strong>94.7%</strong> on sparse 16-beam Velodyne
-                scans, outperforming BUFFER-X by up to <strong>41.4</strong> percentage points.
-              </p>
-            </div>
-          </div>
+    <!-- ============================================================ hero -->
+    <header class="hero-x" id="top">
+      <div class="wrap">
+        <div class="venue">AAAI 2027</div>
+        <h1>
+          <span class="acc">CVSD-Reg</span>: Cross-Modal Visual Semantic Prior Distillation for Robust LiDAR
+          Registration
+        </h1>
+        <div class="authors">
+          <span>Eunsoo Im</span>, <span>Gyeonggwan Lee</span>, <span>Seunghwan Hong</span>,
+          <span>Junghun Suh</span>
         </div>
-      </div>
-    </section>
+        <div class="affil">Kakao Mobility</div>
 
-    <!-- Teaser before/after -->
-    <section class="section" style="padding-top: 0; padding-bottom: 1.5rem">
-      <div class="container is-max-desktop">
-        <div class="key-claim has-text-centered">
-          <p class="is-size-5" style="font-weight: 500; margin-bottom: 0">
-            One checkpoint &middot; camera-free inference &middot; zero-shot cross-sensor registration<br />
-            <span class="is-size-6" style="font-weight: 400; color: #444">
-              Strict SR@0.5&nbsp;m/1&deg;: KITTI 97.84% &middot; nuScenes 99.2% &middot; HeLiPR 95.8% (Velodyne-16:
-              94.7%)
-            </span>
+        <div class="cta">
+          <a href="https://arxiv.org/abs/2608.19536" class="btn" target="_blank" rel="noopener">
+            <i class="fas fa-file-pdf"></i><span>Paper</span>
+          </a>
+          <a href="https://github.com/ies0411/CVSD_Reg" class="btn" target="_blank" rel="noopener">
+            <i class="fab fa-github"></i><span>Code</span>
+          </a>
+        </div>
+
+        <div class="teaser">
+          <div class="media-card">
+            <video autoplay muted loop playsinline poster="./static/videos/compare_avia_river05_q090_poster.jpg">
+              <source src="./static/videos/compare_avia_river05_q090.mp4" type="video/mp4" />
+            </video>
+          </div>
+          <p class="cap center">
+            <b>Same input, four methods.</b> A Livox Avia scan (orange) is registered to an Ouster-128 map (blue)
+            on held-out HeLiPR. Every panel starts from the same synthetic offset, added for visualization only;
+            the final pose is each method's actual output. Badges give translation (TE) / rotation (RE) error
+            against ground truth; success requires TE&nbsp;&lt;&nbsp;0.5&nbsp;m and RE&nbsp;&lt;&nbsp;1&deg;.
           </p>
         </div>
-        <h3 class="title is-3 has-text-centered">Cross-Sensor Registration</h3>
-        <p class="has-text-centered is-size-6" style="margin-bottom: 1rem; color: #555">
-          HeLiPR Velodyne VLP-16 query (orange) overlaid on an Ouster-128 reference map (blue), before and after
-          CVSD-Reg.
+      </div>
+    </header>
+
+    <!-- ============================================================ overview -->
+    <section class="sec" id="overview" style="padding-top: 40px">
+      <div class="wrap">
+        <div class="overview-text">
+          <p>
+            <strong>Problem.</strong> Learned registration matches points by their local geometry, and that geometry
+            changes with the sensor. Point density, scan pattern and sensing principle differ widely between a
+            128-beam Ouster, a 16-beam Velodyne, a non-repetitive Livox Avia and an FMCW Aeva, so descriptors that
+            rely on geometry alone degrade when the query scan comes from a different LiDAR than the map.
+          </p>
+          <p>
+            <strong>Idea.</strong> Image features from vision foundation models such as DINOv2 are comparatively
+            stable across viewpoints and can tell apart structures that look alike geometrically. During training,
+            CVSD-Reg lifts a frozen DINOv2 teacher's features onto the LiDAR points and distills them into a Point
+            Transformer&nbsp;V3 student that sees only the point cloud (Stage&nbsp;1). The student is then fine-tuned
+            for pairwise registration (Stage&nbsp;2), and the camera is no longer needed.
+          </p>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="n">97.7%</div><div class="l">KITTI<br />SR@0.5&nbsp;m/1&deg;</div></div>
+          <div class="stat"><div class="n">99.0%</div><div class="l">nuScenes<br />SR@0.5&nbsp;m/1&deg;</div></div>
+          <div class="stat"><div class="n hl">99.3%</div><div class="l">HeLiPR overall<br />zero-shot cross-sensor</div></div>
+        </div>
+        <div class="pills">
+          <span class="pill"><i class="fas fa-layer-group"></i>One checkpoint</span>
+          <span class="pill"><i class="fas fa-video-slash"></i>Camera-free inference</span>
+          <span class="pill"><i class="fas fa-random"></i>Zero-shot cross-sensor</span>
+        </div>
+        <p class="control-line">
+          Matched LiDAR-only Stage&nbsp;1 control on HeLiPR: <strong>16.2% &rarr; 41.5% &rarr; 99.3%</strong>
+          (Stage-2-only / no teacher / full CVSD-Reg)
         </p>
-        <div class="columns is-centered is-vcentered">
-          <div class="column is-half has-text-centered">
-            <figure class="image">
-              <img
-                src="./static/images/f4_before.png"
-                alt="Before CVSD-Reg registration"
-                style="max-width: 100%; border-radius: 6px"
-              />
-            </figure>
-            <figcaption class="demo-caption is-size-7">Before registration</figcaption>
-          </div>
-          <div class="column is-half has-text-centered">
-            <figure class="image">
-              <img
-                src="./static/images/f5_after.png"
-                alt="After CVSD-Reg registration"
-                style="max-width: 100%; border-radius: 6px"
-              />
-            </figure>
-            <figcaption class="demo-caption is-size-7">After CVSD-Reg (mRANSAC + LGR, no ICP)</figcaption>
-          </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ 3D viewer -->
+    <section class="sec alt" id="viewer">
+      <div class="wrap">
+        <div class="kicker">Interactive</div>
+        <h2>Explore the registrations in 3D</h2>
+        <p class="lead">
+          Pick a scene and a method to move the query scan to that method's estimated pose. Each scene opens from the
+          same synthetic offset used in the video above (visualization only). Switch the colouring to
+          <b>alignment error</b> to see, for every query point, the distance to the nearest map point. Even the
+          ground-truth pose leaves some residual, because two different sensors never see exactly the same surfaces.
+        </p>
+        <iframe
+          class="viewer-frame"
+          src="./static/viewer/index.html"
+          title="CVSD-Reg interactive 3D registration viewer"
+          loading="lazy"
+        ></iframe>
+        <div class="how">
+          <span><i class="fas fa-mouse-pointer"></i>Drag to orbit</span>
+          <span><i class="fas fa-search-plus"></i>Scroll to zoom</span>
+          <span><i class="fas fa-arrows-alt"></i>Right-drag to pan</span>
+          <span><i class="fas fa-circle" style="color: #2fbf71"></i>/<i class="fas fa-circle" style="color: #ff5f55; margin-left: 4px"></i>strict success / failure for that pair</span>
+          <span><i class="fas fa-compress"></i>Point clouds downsampled for the web</span>
         </div>
       </div>
     </section>
 
-    <hr class="section-divider" />
-
-    <!-- Demo gallery -->
-    <section class="section" style="padding-top: 1.5rem; padding-bottom: 1.5rem">
-      <div class="container is-max-desktop">
-        <h3 class="title is-3 has-text-centered">Registration Demos</h3>
-        <p class="has-text-centered is-size-6" style="margin-bottom: 1.25rem; color: #555">
-          CVSD-Reg aligns query scans onto reference maps across in-distribution (KITTI) and zero-shot cross-sensor
-          (HeLiPR) settings. Videos loop automatically.
+    <!-- ============================================================ method -->
+    <section class="sec" id="method">
+      <div class="wrap">
+        <div class="kicker">Method</div>
+        <h2>Distill once, register anywhere</h2>
+        <p class="lead">
+          A frozen image teacher is used only during training. At test time a single LiDAR-only checkpoint runs with
+          mini-RANSAC and local geometric refinement.
         </p>
 
-        <div class="columns is-multiline is-centered">
-          <div class="column is-half has-text-centered">
-            <video class="demo-video" autoplay muted loop playsinline controls>
-              <source src="./static/demo/kitti_seq08_f3013.mp4" type="video/mp4" />
-            </video>
-            <figcaption class="demo-caption is-size-7">
-              <strong>KITTI Seq. 08</strong> &mdash; Velodyne HDL-64E in-distribution pair
-            </figcaption>
-          </div>
-
-          <div class="column is-half has-text-centered">
-            <video class="demo-video" autoplay muted loop playsinline controls>
-              <source src="./static/demo/velodyne_dcc05_q150.mp4" type="video/mp4" />
-            </video>
-            <figcaption class="demo-caption is-size-7">
-              <strong>HeLiPR &middot; Velodyne VLP-16</strong> &mdash; sparse 16-beam query vs. Ouster-128 map
-              (zero-shot)
-            </figcaption>
-          </div>
-
-          <div class="column is-half has-text-centered">
-            <video class="demo-video" autoplay muted loop playsinline controls>
-              <source src="./static/demo/avia_river05_q090.mp4" type="video/mp4" />
-            </video>
-            <figcaption class="demo-caption is-size-7">
-              <strong>HeLiPR &middot; Livox Avia</strong> &mdash; non-repetitive solid-state scan pattern (zero-shot)
-            </figcaption>
-          </div>
-
-          <div class="column is-half has-text-centered">
-            <video class="demo-video" autoplay muted loop playsinline controls>
-              <source src="./static/demo/aeva_river05_q220.mp4" type="video/mp4" />
-            </video>
-            <figcaption class="demo-caption is-size-7">
-              <strong>HeLiPR &middot; Aeva FMCW</strong> &mdash; radar-LiDAR style returns (zero-shot)
-            </figcaption>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <hr class="section-divider" />
-
-    <!-- Key contributions -->
-    <section class="section" style="padding-top: 1.5rem; padding-bottom: 1.5rem">
-      <div class="container is-max-desktop">
-        <h3 class="title is-3 has-text-centered">Key Contributions</h3>
-        <div class="columns is-multiline" style="margin-top: 0.5rem">
-          <div class="column is-half">
-            <div class="contrib-box">
-              <strong>Spherical-manifold distillation</strong><br />
-              Transfer DINOv2 priors into a PTv3 student via hyperspherical alignment (&Lscr;<sub>sph</sub>), optimizing
-              geodesic angles rather than flat Euclidean proxies to preserve foundation-model geometry on sparse scans.
+        <div class="cards">
+          <div class="card-x">
+            <div class="ic"><i class="fas fa-magic"></i></div>
+            <div>
+              <h4>Visual semantic prior distillation</h4>
+              <p>
+                Distill a frozen DINOv2 teacher into a PTv3 LiDAR student with contrastive alignment and
+                spherical-manifold refinement (&Lscr;<sub>sph</sub>) for pointwise angular matching in the projected
+                teacher space.
+              </p>
             </div>
           </div>
-          <div class="column is-half">
-            <div class="contrib-box">
-              <strong>Soft SE(3) invariance</strong><br />
-              Stacked dual-view forward pass with InfoNCE (&Lscr;<sub>infonce</sub>) and soft equivariance
-              (&Lscr;<sub>eq</sub>) keeps descriptors stable under rigid viewpoint shifts without hard architectural
-              constraints.
+          <div class="card-x">
+            <div class="ic"><i class="fas fa-sync-alt"></i></div>
+            <div>
+              <h4>Rigid-view consistency</h4>
+              <p>
+                InfoNCE (&Lscr;<sub>InfoNCE</sub>) and soft SE(3) invariance (&Lscr;<sub>eq</sub>) encourage descriptors
+                that stay consistent under rigid transformations of the same scan; occlusion/resampling robustness is handled in
+                Stage&nbsp;2.
+              </p>
             </div>
           </div>
-          <div class="column is-half">
-            <div class="contrib-box">
-              <strong>Unified camera-free deployment</strong><br />
-              Distill once during training; at inference run a single LiDAR-only checkpoint with built-in mini-RANSAC +
-              LGR&mdash;no cameras, no ICP, no external certifiable solvers.
+          <div class="card-x">
+            <div class="ic"><i class="fas fa-video-slash"></i></div>
+            <div>
+              <h4>Unified camera-free deployment</h4>
+              <p>
+                Distill once during training; at inference run a single LiDAR-only checkpoint with mini-RANSAC +
+                LGR&mdash;no cameras, no ICP, no sensor-specific adaptation.
+              </p>
             </div>
           </div>
-          <div class="column is-half">
-            <div class="contrib-box">
-              <strong>Zero-shot cross-sensor recall</strong><br />
-              Density-aware point dropout and KITTI/nuScenes mixing yield leading HeLiPR strict recall, including
-              +41.4&nbsp;pp over BUFFER-X on Velodyne-16.
+          <div class="card-x">
+            <div class="ic"><i class="fas fa-random"></i></div>
+            <div>
+              <h4>Zero-shot cross-sensor robustness</h4>
+              <p>
+                On HeLiPR, a single checkpoint reaches 99.3% overall strict SR, including 97.3% on Velodyne-16
+                (+44.0&nbsp;pp over BUFFER-X). Matched controls attribute most of the gain to the visual teacher.
+              </p>
             </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <hr class="section-divider" />
-
-    <!-- Stage-1 -->
-    <section class="section" style="padding-top: 1.5rem; padding-bottom: 1.5rem">
-      <div class="container is-max-desktop">
-        <h3 class="title is-3 has-text-centered">Stage-1: Cross-Modal Distillation</h3>
-        <div class="has-text-centered" style="margin-bottom: 1rem">
-          <figure class="image">
-            <img
-              src="./static/images/f1_stage1.png"
-              alt="CVSD-Reg Stage-1 distillation pipeline"
-              style="max-width: 100%; margin: 0 auto; border-radius: 4px"
-            />
-          </figure>
-        </div>
-        <div class="content has-text-justified">
+        <h3><span class="stage-tag">Stage 1</span>Cross-modal distillation</h3>
+        <figure class="figure-x framed">
+          <img src="./static/images/f1_stage1_v2.png" alt="CVSD-Reg Stage-1 distillation pipeline" loading="lazy" />
+        </figure>
+        <div class="prose" style="margin-top: 14px">
           <p>
             <strong>Teacher branch:</strong> dense DINOv2 patch features are lifted onto visible LiDAR points via
             projective geometry and bilinear interpolation. <strong>Student branch:</strong> a trainable PTv3 backbone
             encodes the original scan <em>P<sub>A</sub></em> and an SE(3)-augmented view <em>P<sub>B</sub></em> in one
             stacked pseudo-batch. Joint objectives combine cross-modal alignment (&Lscr;<sub>distill</sub>,
-            &Lscr;<sub>sph</sub>) inside the visibility mask &Mscr; with self-supervised perspective consistency
-            (&Lscr;<sub>infonce</sub>, &Lscr;<sub>eq</sub>).
+            &Lscr;<sub>sph</sub>) inside the visibility mask with self-supervised rigid-view consistency
+            (&Lscr;<sub>InfoNCE</sub>, &Lscr;<sub>eq</sub>).
           </p>
         </div>
-      </div>
-    </section>
 
-    <hr class="section-divider" />
+        <h3>What the student learns</h3>
+        <figure class="figure-x framed">
+          <img src="./static/images/f3_distill_feature_v2.jpg" alt="Cross-modal feature distillation visualized by PCA colouring" loading="lazy" />
+        </figure>
+        <p class="cap">
+          Features projected to RGB by PCA, so similar colours mean similar feature directions.
+          <b>(A)</b> DINOv2 features on the RGB frame. <b>(B)</b> The same teacher features lifted onto LiDAR.
+          <b>(C)</b> A randomly initialized student shows no semantic structure. <b>(D)</b> After distillation the
+          LiDAR-only student recovers a colour topology closely matching the teacher.
+        </p>
 
-    <!-- Distillation quality -->
-    <section class="section" style="padding-top: 1.5rem; padding-bottom: 1.5rem">
-      <div class="container is-max-desktop">
-        <h3 class="title is-3 has-text-centered">Distillation Quality (PCA Feature Map)</h3>
-        <div class="has-text-centered">
-          <figure class="image">
-            <img
-              src="./static/images/f3_distill_feature.png"
-              alt="Cross-modal feature distillation visualization"
-              style="max-width: 100%; margin: 0 auto; border-radius: 4px"
-            />
-          </figure>
-          <figcaption
-            class="has-text-centered is-size-7"
-            style="margin-top: 0.5rem; max-width: 820px; margin-left: auto; margin-right: auto; color: #555"
-          >
-            <strong>(a)</strong> DINOv2 features on RGB (CAM_FRONT). <strong>(b)</strong> Lifted teacher features on
-            LiDAR (gray = occlusion-masked). <strong>(c)</strong> Randomly initialized student.
-            <strong>(d)</strong> Distilled student recovers semantically consistent topologies.
-          </figcaption>
-        </div>
-      </div>
-    </section>
-
-    <hr class="section-divider" />
-
-    <!-- Stage-2 -->
-    <section class="section" style="padding-top: 1.5rem; padding-bottom: 1.5rem">
-      <div class="container is-max-desktop">
-        <h3 class="title is-3 has-text-centered">Stage-2: Pairwise Registration Fine-Tuning</h3>
-        <div class="has-text-centered" style="margin-bottom: 1rem">
-          <figure class="image">
-            <img
-              src="./static/images/f2_stage2.png"
-              alt="CVSD-Reg Stage-2 registration pipeline"
-              style="max-width: 100%; margin: 0 auto; border-radius: 4px"
-            />
-          </figure>
-        </div>
-        <div class="content has-text-justified">
+        <h3><span class="stage-tag">Stage 2</span>Pairwise registration fine-tuning</h3>
+        <figure class="figure-x framed">
+          <img src="./static/images/f2_stage2_v2.png" alt="CVSD-Reg Stage-2 registration pipeline" loading="lazy" />
+        </figure>
+        <div class="prose" style="margin-top: 14px">
           <p>
             After pretraining, the 2D teacher is removed. A weight-shared PTv3 extracts descriptors from query/target
             scans; FPS selects superpoints, mutual nearest neighbors with a confidence head form correspondences, and a
-            differentiable Kabsch solver regresses the relative pose. Point-dropout augmentation bridges the density gap
-            to sparse sensors (e.g., Velodyne-16). Inference uses a built-in mini-RANSAC initializer and local geometric
-            refinement (LGR)&mdash;no cameras, no ICP.
+            differentiable Kabsch solver regresses the relative pose. Point-dropout augmentation bridges the density
+            gap to sparse sensors (e.g., Velodyne-16). Inference uses a built-in mini-RANSAC initializer and local
+            geometric refinement (LGR)&mdash;no cameras, no ICP.
           </p>
         </div>
       </div>
     </section>
 
-    <hr class="section-divider" />
+    <!-- ============================================================ results -->
+    <section class="sec alt" id="results">
+      <div class="wrap">
+        <div class="kicker">Results</div>
+        <h2>Competitive in-distribution, robust across sensors</h2>
+        <p class="lead">
+          A single CVSD-Reg checkpoint and unified inference recipe (mini-RANSAC + LGR, no ICP) are evaluated on KITTI,
+          nuScenes, and zero-shot HeLiPR. Primary metric: strict success rate SR@0.5&nbsp;m/1&deg;.
+        </p>
 
-    <!-- Qualitative HeLiPR -->
-    <section class="section" style="padding-top: 1.5rem; padding-bottom: 1.5rem">
-      <div class="container is-max-desktop">
-        <h3 class="title is-3 has-text-centered">Qualitative Results on HeLiPR</h3>
-        <div class="has-text-centered">
-          <figure class="image">
-            <img
-              src="./static/images/f6_qualitative_helipr.png"
-              alt="Qualitative HeLiPR cross-sensor registration results"
-              style="max-width: 100%; margin: 0 auto; border-radius: 4px"
-            />
+        <div class="split">
+          <figure class="figure-x">
+            <img src="./static/images/f7_radar_comparison_v2.png" alt="Radar comparison across KITTI, nuScenes and HeLiPR sensors" loading="lazy" style="max-width: 500px; margin: 0 auto" />
+            <p class="cap center">
+              Strict SR@0.5&nbsp;m/1&deg; across benchmarks. CVSD-Reg (filled) nearly saturates every axis with one
+              checkpoint; geometric methods collapse in the shaded zero-shot cross-sensor sector.
+            </p>
           </figure>
-          <figcaption
-            class="has-text-centered is-size-7"
-            style="margin-top: 0.5rem; max-width: 820px; margin-left: auto; margin-right: auto; color: #555"
-          >
-            Zero-shot cross-sensor overlays on HeLiPR. Sparse and unconventional query patterns (Velodyne-16, Avia,
-            Aeva) align to the Ouster-128 reference without sensor-specific fine-tuning.
-          </figcaption>
+          <div>
+            <div class="tabs-x" data-tabs="tbl">
+              <button class="active" data-pane="tbl-helipr">HeLiPR (zero-shot)</button>
+              <button data-pane="tbl-kitti">KITTI</button>
+              <button data-pane="tbl-nus">nuScenes</button>
+            </div>
+
+            <div class="tabpane active" id="tbl-helipr">
+              <div class="tbl-wrap">
+                <table class="results-table">
+                  <thead>
+                    <tr><th>Method</th><th>Ouster</th><th>Vel-16</th><th>Avia</th><th>Aeva</th><th>Med. RTE (m) &darr;</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>FPFH + TEASER</td><td>100.0</td><td>2.7</td><td>30.0</td><td>60.0</td><td>1.080</td></tr>
+                    <tr><td>KISS-Matcher</td><td>100.0</td><td>1.3</td><td>6.0</td><td>31.3</td><td>0.515</td></tr>
+                    <tr><td>RAP</td><td>94.0</td><td>12.7</td><td>11.3</td><td>8.7</td><td>1.061</td></tr>
+                    <tr><td>CAST</td><td>100.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>6.115</td></tr>
+                    <tr><td>GeoTransformer</td><td>100.0</td><td>60.0</td><td>0.0</td><td>0.0</td><td>0.164</td></tr>
+                    <tr><td>UGP</td><td>100.0</td><td>52.7</td><td>18.7</td><td>45.3</td><td>0.470</td></tr>
+                    <tr><td>PARE-Net</td><td>100.0</td><td>15.3</td><td>37.3</td><td>27.3</td><td>0.535</td></tr>
+                    <tr><td>BUFFER-X</td><td>100.0</td><td>53.3</td><td>82.7</td><td>94.0</td><td>0.269</td></tr>
+                    <tr class="highlight-row"><td>CVSD-Reg (Ours)</td><td>100.0</td><td>97.3</td><td>100.0</td><td>100.0</td><td>0.107</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="tbl-note">
+                SR@0.5&nbsp;m/1&deg; (%). Held-out KAIST05 / DCC05 / RIVER05, 600 pairs, Ouster-128 reference maps.
+                Gains vs. BUFFER-X: Velodyne-16 <strong>+44.0&nbsp;pp</strong>, Avia <strong>+17.3&nbsp;pp</strong>,
+                Aeva <strong>+6.0&nbsp;pp</strong>.
+              </p>
+            </div>
+
+            <div class="tabpane" id="tbl-kitti">
+              <div class="tbl-wrap">
+                <table class="results-table">
+                  <thead>
+                    <tr><th>Method</th><th>SR@2m/5&deg;</th><th>SR@1m/2&deg;</th><th>SR@0.5m/1&deg;</th><th>RTE (m) &darr;</th><th>RRE (&deg;) &darr;</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>FPFH + TEASER</td><td>98.7</td><td>97.7</td><td>92.3</td><td>0.070</td><td>0.295</td></tr>
+                    <tr><td>MAC</td><td>93.0</td><td>88.8</td><td>78.4</td><td>0.095</td><td>0.410</td></tr>
+                    <tr><td>RAP</td><td>97.1</td><td>93.5</td><td>81.8</td><td>0.263</td><td>0.366</td></tr>
+                    <tr><td>KISS-Matcher</td><td>97.1</td><td>87.7</td><td>66.3</td><td>0.140</td><td>0.723</td></tr>
+                    <tr><td>UGP</td><td>99.8</td><td>99.6</td><td>97.7</td><td>0.060</td><td>0.189</td></tr>
+                    <tr><td>PARE-Net</td><td>99.8</td><td>99.6</td><td>97.7</td><td>0.040</td><td>0.172</td></tr>
+                    <tr><td>GeoTransformer</td><td>99.8</td><td>99.6</td><td>97.7</td><td>0.054</td><td>0.173</td></tr>
+                    <tr><td>BUFFER-X</td><td>99.8</td><td>99.6</td><td>97.1</td><td>0.081</td><td>0.207</td></tr>
+                    <tr><td>CAST</td><td><strong>100.0</strong></td><td><strong>100.0</strong></td><td><strong>99.3</strong></td><td><strong>0.023</strong></td><td><strong>0.125</strong></td></tr>
+                    <tr class="highlight-row"><td>CVSD-Reg (Ours)</td><td>98.7</td><td>98.7</td><td>97.7</td><td>0.047</td><td>0.153</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="tbl-note">
+                Sequences 08&ndash;10 (555 pairs). CVSD-Reg stays competitive with specialist geometric matchers on
+                in-distribution 64-beam data.
+              </p>
+            </div>
+
+            <div class="tabpane" id="tbl-nus">
+              <div class="tbl-wrap">
+                <table class="results-table">
+                  <thead>
+                    <tr><th>Method</th><th>SR@2m/5&deg;</th><th>SR@1m/2&deg;</th><th>SR@0.5m/1&deg;</th><th>RTE (m) &darr;</th><th>RRE (&deg;) &darr;</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>FPFH + TEASER</td><td>87.4</td><td>87.4</td><td>85.6</td><td>0.090</td><td>0.302</td></tr>
+                    <tr><td>KISS-Matcher</td><td>78.4</td><td>77.2</td><td>67.8</td><td>0.124</td><td>0.523</td></tr>
+                    <tr><td>GeoTransformer</td><td>99.4</td><td>98.6</td><td>97.0</td><td>0.080</td><td><strong>0.239</strong></td></tr>
+                    <tr><td>BUFFER-X</td><td>92.6</td><td>90.6</td><td>89.6</td><td>0.113</td><td>0.294</td></tr>
+                    <tr class="highlight-row"><td>CVSD-Reg (Ours)</td><td><strong>100.0</strong></td><td><strong>100.0</strong></td><td><strong>99.0</strong></td><td><strong>0.067</strong></td><td>0.249</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="tbl-note">
+                500 validation key-frame pairs (1&ndash;5&nbsp;m gap). CVSD-Reg leads on all three success-rate
+                thresholds.
+              </p>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <hr class="section-divider" />
-
-    <!-- Results -->
-    <section class="section" style="padding-top: 1.5rem; padding-bottom: 1.5rem">
-      <div class="container is-max-desktop">
-        <h3 class="title is-3 has-text-centered">Experimental Results</h3>
-        <p class="is-size-6 has-text-justified" style="max-width: 48rem; margin: 0 auto 1rem; color: #555">
-          A single CVSD-Reg checkpoint and unified inference recipe (built-in mini-RANSAC + LGR, no ICP) are evaluated
-          on KITTI, nuScenes, and zero-shot HeLiPR. Primary metric: strict success rate SR@0.5&nbsp;m/1&deg;.
-        </p>
-
-        <!-- KITTI -->
-        <h4 class="title is-5" style="margin-top: 1.5rem">KITTI Odometry</h4>
-        <div style="overflow-x: auto">
-          <table class="results-table">
-            <thead>
-              <tr>
-                <th>Method</th>
-                <th>SR@2m/5&deg;</th>
-                <th>SR@1m/2&deg;</th>
-                <th>SR@0.5m/1&deg;</th>
-                <th>RTE (m) &darr;</th>
-                <th>RRE (&deg;) &darr;</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>FPFH + TEASER</td>
-                <td>98.74</td>
-                <td>97.66</td>
-                <td>92.25</td>
-                <td>0.070</td>
-                <td>0.295</td>
-              </tr>
-              <tr>
-                <td>RAP</td>
-                <td>97.12</td>
-                <td>93.51</td>
-                <td>81.80</td>
-                <td>0.263</td>
-                <td>0.366</td>
-              </tr>
-              <tr>
-                <td>KISS-Matcher</td>
-                <td>97.12</td>
-                <td>87.75</td>
-                <td>66.31</td>
-                <td>0.140</td>
-                <td>0.723</td>
-              </tr>
-              <tr>
-                <td>UGP</td>
-                <td>99.82</td>
-                <td>99.64</td>
-                <td>97.66</td>
-                <td>0.060</td>
-                <td>0.189</td>
-              </tr>
-              <tr>
-                <td>PARE-Net</td>
-                <td>99.82</td>
-                <td>99.64</td>
-                <td>97.66</td>
-                <td>0.040</td>
-                <td>0.172</td>
-              </tr>
-              <tr>
-                <td>GeoTransformer</td>
-                <td>99.82</td>
-                <td>99.64</td>
-                <td>97.66</td>
-                <td>0.054</td>
-                <td>0.173</td>
-              </tr>
-              <tr>
-                <td>CAST</td>
-                <td>100.00</td>
-                <td>100.00</td>
-                <td>99.28</td>
-                <td>0.023</td>
-                <td>0.125</td>
-              </tr>
-              <tr class="highlight-row">
-                <td><strong>CVSD-Reg (Ours)</strong></td>
-                <td><strong>99.82</strong></td>
-                <td><strong>99.64</strong></td>
-                <td><strong>97.84</strong></td>
-                <td><strong>0.053</strong></td>
-                <td><strong>0.172</strong></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="is-size-7 has-text-centered" style="margin-top: 0.3rem; color: #888">
-          Sequences 08&ndash;10 (555 pairs). CVSD-Reg remains competitive with specialist geometric matchers on
-          in-distribution 64-beam data.
-        </p>
-
-        <!-- nuScenes -->
-        <h4 class="title is-5" style="margin-top: 2rem">nuScenes</h4>
-        <div style="overflow-x: auto">
-          <table class="results-table" style="max-width: 720px; margin: 0 auto">
-            <thead>
-              <tr>
-                <th>Method</th>
-                <th>SR@2m/5&deg;</th>
-                <th>SR@1m/2&deg;</th>
-                <th>SR@0.5m/1&deg;</th>
-                <th>RTE (m) &darr;</th>
-                <th>RRE (&deg;) &darr;</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>FPFH + TEASER</td>
-                <td>87.4</td>
-                <td>87.4</td>
-                <td>85.6</td>
-                <td>0.090</td>
-                <td>0.302</td>
-              </tr>
-              <tr>
-                <td>KISS-Matcher</td>
-                <td>78.4</td>
-                <td>77.2</td>
-                <td>67.8</td>
-                <td>0.124</td>
-                <td>0.523</td>
-              </tr>
-              <tr>
-                <td>GeoTransformer</td>
-                <td>99.4</td>
-                <td>98.6</td>
-                <td>97.0</td>
-                <td>0.080</td>
-                <td>0.239</td>
-              </tr>
-              <tr>
-                <td>BUFFER-X</td>
-                <td>92.6</td>
-                <td>90.6</td>
-                <td>89.6</td>
-                <td>0.113</td>
-                <td>0.294</td>
-              </tr>
-              <tr class="highlight-row">
-                <td><strong>CVSD-Reg (Ours)</strong></td>
-                <td><strong>100.0</strong></td>
-                <td><strong>100.0</strong></td>
-                <td><strong>99.2</strong></td>
-                <td><strong>0.078</strong></td>
-                <td>0.249</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="is-size-7 has-text-centered" style="margin-top: 0.3rem; color: #888">
-          500 validation key-frame pairs (1&ndash;5&nbsp;m gap). CVSD-Reg leads on all three success-rate thresholds.
-        </p>
-
-        <!-- HeLiPR -->
-        <h4 class="title is-5" style="margin-top: 2rem">HeLiPR &mdash; Zero-Shot Cross-Sensor</h4>
-        <p class="is-size-6 has-text-justified" style="max-width: 48rem; margin: 0 auto 0.75rem; color: #555">
-          Held-out KAIST05 / DCC05 / RIVER05 (600 pairs). Reference maps from Ouster-128; queries from Velodyne-16,
-          Livox Avia, Aeva FMCW, and in-distribution Ouster. HeLiPR is never seen during CVSD-Reg training.
-        </p>
-        <div style="overflow-x: auto">
+        <h3>HeLiPR at the relaxed threshold</h3>
+        <div class="tbl-wrap">
           <table class="results-table">
             <thead>
               <tr>
@@ -574,214 +348,108 @@
                 <th rowspan="2">Med. RTE (m) &darr;</th>
               </tr>
               <tr>
-                <th>Ouster</th>
-                <th>Vel-16</th>
-                <th>Avia</th>
-                <th>Aeva</th>
-                <th>Ouster</th>
-                <th>Vel-16</th>
-                <th>Avia</th>
-                <th>Aeva</th>
+                <th>Ouster</th><th>Vel-16</th><th>Avia</th><th>Aeva</th>
+                <th>Ouster</th><th>Vel-16</th><th>Avia</th><th>Aeva</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>FPFH + TEASER</td>
-                <td>100.0</td>
-                <td>2.5</td>
-                <td>30.0</td>
-                <td>60.0</td>
-                <td>100.0</td>
-                <td>16.2</td>
-                <td>53.3</td>
-                <td>86.7</td>
-                <td>1.080</td>
-              </tr>
-              <tr>
-                <td>KISS-Matcher</td>
-                <td>100.0</td>
-                <td>6.2</td>
-                <td>31.2</td>
-                <td>1.2</td>
-                <td>100.0</td>
-                <td>36.2</td>
-                <td>70.0</td>
-                <td>45.0</td>
-                <td>0.515</td>
-              </tr>
-              <tr>
-                <td>RAP</td>
-                <td>100.0</td>
-                <td>93.8</td>
-                <td>12.5</td>
-                <td>11.2</td>
-                <td>100.0</td>
-                <td>93.8</td>
-                <td>46.2</td>
-                <td>43.8</td>
-                <td>1.061</td>
-              </tr>
-              <tr>
-                <td>CAST</td>
-                <td>100.0</td>
-                <td>0.0</td>
-                <td>0.0</td>
-                <td>0.0</td>
-                <td>100.0</td>
-                <td>0.0</td>
-                <td>0.0</td>
-                <td>0.0</td>
-                <td>6.115</td>
-              </tr>
-              <tr>
-                <td>GeoTransformer</td>
-                <td>100.0</td>
-                <td>60.0</td>
-                <td>0.0</td>
-                <td>0.0</td>
-                <td>100.0</td>
-                <td>80.0</td>
-                <td>0.0</td>
-                <td>0.0</td>
-                <td>0.164</td>
-              </tr>
-              <tr>
-                <td>UGP</td>
-                <td>100.0</td>
-                <td>18.8</td>
-                <td>45.0</td>
-                <td>15.0</td>
-                <td>100.0</td>
-                <td>78.8</td>
-                <td>56.2</td>
-                <td>37.5</td>
-                <td>0.470</td>
-              </tr>
-              <tr>
-                <td>PARE-Net</td>
-                <td>78.8</td>
-                <td>52.5</td>
-                <td>37.5</td>
-                <td>27.5</td>
-                <td>100.0</td>
-                <td>61.3</td>
-                <td>55.0</td>
-                <td>43.8</td>
-                <td>0.535</td>
-              </tr>
-              <tr>
-                <td>BUFFER-X</td>
-                <td>100.0</td>
-                <td>53.3</td>
-                <td>82.7</td>
-                <td>94.0</td>
-                <td>100.0</td>
-                <td>91.3</td>
-                <td>100.0</td>
-                <td>99.3</td>
-                <td>0.269</td>
-              </tr>
+              <tr><td>FPFH + TEASER</td><td>100.0</td><td>2.7</td><td>30.0</td><td>60.0</td><td>100.0</td><td>16.0</td><td>53.3</td><td>86.7</td><td>1.080</td></tr>
+              <tr><td>KISS-Matcher</td><td>100.0</td><td>1.3</td><td>6.0</td><td>31.3</td><td>100.0</td><td>45.3</td><td>36.0</td><td>70.0</td><td>0.515</td></tr>
+              <tr><td>RAP</td><td>94.0</td><td>12.7</td><td>11.3</td><td>8.7</td><td>100.0</td><td>27.3</td><td>46.0</td><td>44.0</td><td>1.061</td></tr>
+              <tr><td>CAST</td><td>100.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>100.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>6.115</td></tr>
+              <tr><td>GeoTransformer</td><td>100.0</td><td>60.0</td><td>0.0</td><td>0.0</td><td>100.0</td><td>80.0</td><td>0.0</td><td>0.0</td><td>0.164</td></tr>
+              <tr><td>UGP</td><td>100.0</td><td>52.7</td><td>18.7</td><td>45.3</td><td>100.0</td><td>78.7</td><td>37.3</td><td>56.0</td><td>0.470</td></tr>
+              <tr><td>PARE-Net</td><td>100.0</td><td>15.3</td><td>37.3</td><td>27.3</td><td>100.0</td><td>44.0</td><td>61.3</td><td>54.7</td><td>0.535</td></tr>
+              <tr><td>BUFFER-X</td><td>100.0</td><td>53.3</td><td>82.7</td><td>94.0</td><td>100.0</td><td>91.3</td><td>100.0</td><td>99.3</td><td>0.269</td></tr>
               <tr class="highlight-row">
-                <td><strong>CVSD-Reg (Ours)</strong></td>
-                <td><strong>100.0</strong></td>
-                <td><strong>94.7</strong></td>
-                <td><strong>90.0</strong></td>
-                <td><strong>98.7</strong></td>
-                <td><strong>100.0</strong></td>
-                <td><strong>95.3</strong></td>
-                <td>91.3</td>
-                <td>98.7</td>
-                <td><strong>0.118</strong></td>
+                <td>CVSD-Reg (Ours)</td><td>100.0</td><td>97.3</td><td>100.0</td><td>100.0</td><td>100.0</td><td>98.0</td><td>100.0</td><td>100.0</td><td>0.107</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="is-size-7 has-text-centered" style="margin-top: 0.3rem; color: #888">
-          Gains vs. BUFFER-X at strict threshold: Velodyne-16 <strong>+41.4&nbsp;pp</strong>, Avia
-          <strong>+7.3&nbsp;pp</strong>, Aeva <strong>+4.7&nbsp;pp</strong>. Median RTE reduced from 0.269&nbsp;m to
-          0.118&nbsp;m. Overall HeLiPR strict recall: <strong>95.8%</strong>.
+        <p class="tbl-note">
+          Queries from Velodyne-16, Livox Avia, Aeva FMCW, and in-distribution Ouster. Overall HeLiPR strict recall:
+          <strong>99.3%</strong> (mean over sensors).
+        </p>
+
+        <h3>Qualitative comparison on HeLiPR</h3>
+        <figure class="figure-x framed">
+          <img src="./static/images/f6_qualitative_helipr.png" alt="Qualitative HeLiPR cross-sensor registration results" loading="lazy" />
+        </figure>
+        <p class="cap">
+          Zero-shot cross-sensor overlays on HeLiPR. Sparse and unconventional query patterns (Velodyne-16, Avia, Aeva)
+          align to the Ouster-128 reference without sensor-specific fine-tuning.
         </p>
       </div>
     </section>
 
-    <hr class="section-divider" />
-
-    <!-- Ablation -->
-    <section class="section" style="padding-top: 1.5rem; padding-bottom: 1.5rem">
-      <div class="container is-max-desktop">
-        <h3 class="title is-3 has-text-centered">Ablation Study</h3>
-        <p class="is-size-6 has-text-centered" style="margin-bottom: 1rem; color: #555">
-          Stage-1 loss ablation on a 280-pair HeLiPR subset (strict SR@0.5&nbsp;m/1&deg;).
-        </p>
-        <div style="overflow-x: auto">
-          <table class="results-table" style="max-width: 640px; margin: 0 auto">
-            <thead>
-              <tr>
-                <th>Configuration</th>
-                <th>Overall</th>
-                <th>Vel-16</th>
-                <th>Avia</th>
-                <th>Aeva</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>&Lscr;<sub>distill</sub></td>
-                <td>87.3</td>
-                <td>68.3</td>
-                <td>83.6</td>
-                <td>90.7</td>
-              </tr>
-              <tr>
-                <td>&nbsp;&nbsp;+ &Lscr;<sub>eq</sub></td>
-                <td>89.5</td>
-                <td>76.0</td>
-                <td>87.2</td>
-                <td>89.8</td>
-              </tr>
-              <tr>
-                <td>&nbsp;&nbsp;+ &Lscr;<sub>sph</sub></td>
-                <td>89.1</td>
-                <td>81.5</td>
-                <td>88.0</td>
-                <td>87.1</td>
-              </tr>
-              <tr class="highlight-row">
-                <td><strong>Full CVSD-Reg (Ours)</strong></td>
-                <td><strong>91.1</strong></td>
-                <td><strong>85.0</strong></td>
-                <td><strong>91.6</strong></td>
-                <td><strong>88.9</strong></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="is-size-7 has-text-centered" style="margin-top: 0.3rem; color: #888">
-          &Lscr;<sub>sph</sub> particularly helps sparse Velodyne (+13.2&nbsp;pp over distill alone); &Lscr;<sub
-            >eq</sub
-          >
-          improves overall stability. The full joint objective yields the best recall (+3.8&nbsp;pp).
-        </p>
-      </div>
-    </section>
-
-    <hr class="section-divider" />
-
-    <!-- BibTeX -->
-    <section class="section" style="padding-top: 1.5rem; padding-bottom: 2rem">
-      <div class="container is-max-desktop">
-        <h3 class="title is-3 has-text-centered">BibTeX</h3>
-        <div class="content">
-          <pre
-            style="background: #f5f5f5; padding: 1rem; border-radius: 6px; font-size: 0.85rem; overflow-x: auto"
-          ><code>@article{cvsdreg2027,
-  title={CVSD-Reg: Cross-Modal Visual Semantic Prior Distillation for Robust LiDAR Registration},
-  author={Anonymous},
-  journal={Under review at AAAI 2027},
-  year={2027}
+    <!-- ============================================================ bibtex -->
+    <section class="sec" id="bibtex">
+      <div class="wrap narrow">
+        <div class="kicker">Citation</div>
+        <h2>BibTeX</h2>
+        <div class="bib">
+          <button type="button" id="copy-bib">Copy</button>
+          <pre><code id="bibtex-code">@misc{im2026cvsdregcrossmodalvisualsemantic,
+      title={CVSD-Reg: Cross-Modal Visual Semantic Prior Distillation for Robust LiDAR Registration},
+      author={Eunsoo Im and Gyeonggwan Lee and Seunghwan Hong and Junghun Suh},
+      year={2026},
+      eprint={2608.19536},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2608.19536},
 }</code></pre>
         </div>
       </div>
     </section>
+
+    <footer class="foot">
+      <div class="wrap">
+        <p style="margin-bottom: 4px">CVSD-Reg &mdash; AAAI 2027 &middot; Kakao Mobility</p>
+        <p style="margin: 0">
+          Page template adapted from
+          <a href="https://github.com/nerfies/nerfies.github.io" target="_blank" rel="noopener">Nerfies</a>.
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      // tab groups: show one pane, pause videos in hidden panes, play the visible one
+      document.querySelectorAll("[data-tabs]").forEach((bar) => {
+        bar.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            bar.querySelectorAll("button").forEach((b) => {
+              b.classList.toggle("active", b === btn);
+              const pane = document.getElementById(b.dataset.pane);
+              pane.classList.toggle("active", b === btn);
+              pane.querySelectorAll("video").forEach((v) => (b === btn ? v.play().catch(() => {}) : v.pause()));
+            });
+          });
+        });
+      });
+
+      // nav highlight
+      const links = [...document.querySelectorAll(".topnav a.nl")];
+      const secs = links.map((a) => document.querySelector(a.getAttribute("href")));
+      window.addEventListener(
+        "scroll",
+        () => {
+          const y = window.scrollY + 90;
+          let k = -1;
+          secs.forEach((s, i) => s && s.offsetTop <= y && (k = i));
+          links.forEach((a, i) => a.classList.toggle("active", i === k));
+        },
+        { passive: true }
+      );
+
+      // BibTeX copy
+      document.getElementById("copy-bib").addEventListener("click", (ev) => {
+        const t = document.getElementById("bibtex-code").textContent;
+        navigator.clipboard.writeText(t).then(() => {
+          ev.target.textContent = "Copied";
+          setTimeout(() => (ev.target.textContent = "Copy"), 1600);
+        });
+      });
+    </script>
   </body>
 </html>
