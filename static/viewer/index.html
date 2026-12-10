@@ -86,9 +86,18 @@
       }
       .hidden { display: none !important; }
       @media (max-width: 640px) {
-        .lbl { width: 100%; }
+        .toolbar { gap: 6px; padding-bottom: 8px; }
+        .row { gap: 6px; align-items: flex-start; }
+        .lbl { width: auto; margin-top: 6px; }
+        .seg { width: 100%; }
+        .seg button { font-size: 12px; padding: 5px 10px; }
+        .tools { top: 8px; right: 8px; flex-wrap: wrap; max-width: calc(100% - 16px); justify-content: flex-end; }
+        .tools button { font-size: 11px; padding: 4px 8px; }
+        .hud.tl { font-size: 12px; left: 10px; top: 10px; max-width: 55%; }
+        .verdict { font-size: 12px; left: 8px; bottom: 8px; max-width: calc(100% - 16px); }
+        .legend { width: min(150px, 42vw); right: 8px; bottom: 8px; font-size: 10px; padding: 6px 8px; }
         .hint { display: none; }
-        .legend { width: 160px; }
+        .stage { min-height: 240px; border-radius: 10px; }
       }
     </style>
     <script type="importmap">

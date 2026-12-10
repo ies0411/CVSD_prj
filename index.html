@@ -31,11 +31,16 @@
     <nav class="topnav">
       <div class="wrap">
         <a class="brand" href="#top">CVSD<span>-Reg</span></a>
-        <a class="nl opt" href="#overview">Overview</a>
-        <a class="nl" href="#viewer">3D Demo</a>
-        <a class="nl" href="#method">Method</a>
-        <a class="nl" href="#results">Results</a>
-        <a class="nl opt" href="#bibtex">BibTeX</a>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="nav-links" id="nav-links">
+          <a class="nl" href="#overview">Overview</a>
+          <a class="nl" href="#viewer">3D Demo</a>
+          <a class="nl" href="#method">Method</a>
+          <a class="nl" href="#results">Results</a>
+          <a class="nl" href="#bibtex">BibTeX</a>
+        </div>
       </div>
     </nav>
 
@@ -56,6 +61,9 @@
         <div class="cta">
           <a href="https://arxiv.org/abs/2608.19536" class="btn" target="_blank" rel="noopener">
             <i class="fas fa-file-pdf"></i><span>Paper</span>
+          </a>
+          <a href="./static/pdfs/cvsd-reg-supplementary.pdf" class="btn ghost" target="_blank" rel="noopener">
+            <i class="fas fa-file-alt"></i><span>Supplementary</span>
           </a>
           <a href="https://github.com/ies0411/CVSD_Reg" class="btn" target="_blank" rel="noopener">
             <i class="fab fa-github"></i><span>Code</span>
@@ -147,7 +155,7 @@
         <h2>Distill once, register anywhere</h2>
         <p class="lead">
           A frozen image teacher is used only during training. At test time a single LiDAR-only checkpoint runs with
-          mini-RANSAC and local geometric refinement.
+          mini-RANSAC and Local-to-Global Registration (LGR).
         </p>
 
         <div class="cards">
@@ -156,9 +164,9 @@
             <div>
               <h4>Visual semantic prior distillation</h4>
               <p>
-                Distill a frozen DINOv2 teacher into a PTv3 LiDAR student with contrastive alignment and
-                spherical-manifold refinement (&Lscr;<sub>sph</sub>) for pointwise angular matching in the projected
-                teacher space.
+                Distill a frozen DINOv2 teacher into a PTv3 LiDAR student with cross-modal alignment
+                (&Lscr;<sub>distill</sub>: cosine + MSE) and hyperspherical teacher&ndash;student refinement
+                (&Lscr;<sub>sph</sub>) for pointwise angular matching in the projected teacher space.
               </p>
             </div>
           </div>
@@ -179,7 +187,7 @@
               <h4>Unified camera-free deployment</h4>
               <p>
                 Distill once during training; at inference run a single LiDAR-only checkpoint with mini-RANSAC +
-                LGR&mdash;no cameras, no ICP, no sensor-specific adaptation.
+                LGR (Local-to-Global Registration)&mdash;no cameras, no ICP, no sensor-specific adaptation.
               </p>
             </div>
           </div>
@@ -228,10 +236,11 @@
         <div class="prose" style="margin-top: 14px">
           <p>
             After pretraining, the 2D teacher is removed. A weight-shared PTv3 extracts descriptors from query/target
-            scans; FPS selects superpoints, mutual nearest neighbors with a confidence head form correspondences, and a
-            differentiable Kabsch solver regresses the relative pose. Point-dropout augmentation bridges the density
-            gap to sparse sensors (e.g., Velodyne-16). Inference uses a built-in mini-RANSAC initializer and local
-            geometric refinement (LGR)&mdash;no cameras, no ICP.
+            scans; FPS selects superpoints, mutual nearest neighbors with a confidence head form scores
+            <em>s<sub>k</sub>&nbsp;=&nbsp;ReLU(C)&thinsp;w<sub>k</sub></em>, and a differentiable weighted Kabsch solver
+            regresses the relative pose in training. Point-dropout augmentation bridges the density gap to sparse
+            sensors (e.g., Velodyne-16). Inference keeps the top-<em>K</em><sub>inf</sub> scored pairs, runs
+            mini-RANSAC, then LGR&mdash;no cameras, no ICP.
           </p>
         </div>
       </div>
@@ -271,7 +280,7 @@
                   <tbody>
                     <tr><td>FPFH + TEASER</td><td>100.0</td><td>2.7</td><td>30.0</td><td>60.0</td><td>1.080</td></tr>
                     <tr><td>KISS-Matcher</td><td>100.0</td><td>1.3</td><td>6.0</td><td>31.3</td><td>0.515</td></tr>
-                    <tr><td>RAP</td><td>94.0</td><td>12.7</td><td>11.3</td><td>8.7</td><td>1.061</td></tr>
+                    <tr><td>RAP<sup>&dagger;</sup></td><td>94.0</td><td>12.7</td><td>11.3</td><td>8.7</td><td>1.061</td></tr>
                     <tr><td>CAST</td><td>100.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>6.115</td></tr>
                     <tr><td>GeoTransformer</td><td>100.0</td><td>60.0</td><td>0.0</td><td>0.0</td><td>0.164</td></tr>
                     <tr><td>UGP</td><td>100.0</td><td>52.7</td><td>18.7</td><td>45.3</td><td>0.470</td></tr>
@@ -283,6 +292,7 @@
               </div>
               <p class="tbl-note">
                 SR@0.5&nbsp;m/1&deg; (%). Held-out KAIST05 / DCC05 / RIVER05, 600 pairs, Ouster-128 reference maps.
+                <sup>&dagger;</sup>Trained on data including HeLiPR (not zero-shot).
                 Gains vs. BUFFER-X: Velodyne-16 <strong>+44.0&nbsp;pp</strong>, Avia <strong>+17.3&nbsp;pp</strong>,
                 Aeva <strong>+6.0&nbsp;pp</strong>.
               </p>
@@ -355,7 +365,7 @@
             <tbody>
               <tr><td>FPFH + TEASER</td><td>100.0</td><td>2.7</td><td>30.0</td><td>60.0</td><td>100.0</td><td>16.0</td><td>53.3</td><td>86.7</td><td>1.080</td></tr>
               <tr><td>KISS-Matcher</td><td>100.0</td><td>1.3</td><td>6.0</td><td>31.3</td><td>100.0</td><td>45.3</td><td>36.0</td><td>70.0</td><td>0.515</td></tr>
-              <tr><td>RAP</td><td>94.0</td><td>12.7</td><td>11.3</td><td>8.7</td><td>100.0</td><td>27.3</td><td>46.0</td><td>44.0</td><td>1.061</td></tr>
+              <tr><td>RAP<sup>&dagger;</sup></td><td>94.0</td><td>12.7</td><td>11.3</td><td>8.7</td><td>100.0</td><td>27.3</td><td>46.0</td><td>44.0</td><td>1.061</td></tr>
               <tr><td>CAST</td><td>100.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>100.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>6.115</td></tr>
               <tr><td>GeoTransformer</td><td>100.0</td><td>60.0</td><td>0.0</td><td>0.0</td><td>100.0</td><td>80.0</td><td>0.0</td><td>0.0</td><td>0.164</td></tr>
               <tr><td>UGP</td><td>100.0</td><td>52.7</td><td>18.7</td><td>45.3</td><td>100.0</td><td>78.7</td><td>37.3</td><td>56.0</td><td>0.470</td></tr>
@@ -370,6 +380,7 @@
         <p class="tbl-note">
           Queries from Velodyne-16, Livox Avia, Aeva FMCW, and in-distribution Ouster. Overall HeLiPR strict recall:
           <strong>99.3%</strong> (mean over sensors).
+          <sup>&dagger;</sup>Trained on data including HeLiPR (not zero-shot).
         </p>
 
         <h3>Qualitative comparison on HeLiPR</h3>
@@ -427,6 +438,21 @@
           });
         });
       });
+
+      // mobile nav
+      const navToggle = document.getElementById("nav-toggle");
+      const navLinks = document.getElementById("nav-links");
+      const closeNav = () => {
+        navLinks.classList.remove("open");
+        navToggle.classList.remove("open");
+        navToggle.setAttribute("aria-expanded", "false");
+      };
+      navToggle.addEventListener("click", () => {
+        const open = navLinks.classList.toggle("open");
+        navToggle.classList.toggle("open", open);
+        navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      navLinks.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeNav));
 
       // nav highlight
       const links = [...document.querySelectorAll(".topnav a.nl")];
